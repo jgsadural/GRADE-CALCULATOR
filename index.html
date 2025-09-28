@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Grade Calculator — Class Standing + Exam</title>
+  <style>
+    :root { --card:#fff; --bg:#f6f8fb; --accent:#2563eb; --muted:#6b7280; }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+      background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%);
+      display:flex;
+      min-height:100vh;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .card{
+      width:100%;
+      max-width:720px;
+      background:var(--card);
+      border-radius:12px;
+      box-shadow:0 8px 30px rgba(16,24,40,0.08);
+      padding:22px;
+    }
+    h1{margin:0 0 6px;font-size:20px}
+    p.lead{margin:0 0 18px;color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+    label{display:block;font-size:13px;margin-bottom:6px;color:#111827}
+    input[type="number"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid #e6e9ef;
+      font-size:14px;
+    }
+    .controls{display:flex;gap:10px; margin-top:8px}
+    button{
+      cursor:pointer;
+      padding:10px 14px;
+      border-radius:10px;
+      border:0;
+      background:var(--accent);
+      color:white;
+      font-weight:600;
+    }
+    button.secondary{background:#e5e7eb;color:#111827}
+    .result{
+      margin-top:14px;
+      padding:12px;
+      border-radius:8px;
+      background:#f8fafc;
+      border:1px solid #e6eefc;
+      font-weight:600;
+    }
+    .note{font-size:13px;color:var(--muted);margin-top:8px}
+    @media(max-width:560px){ .grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Grade Calculator</h1>
+    <p class="lead">Final grade = Activities (30%) + Quiz (30%) + Periodical Exam (40%)</p>
+
+    <div class="grid">
+      <div>
+        <label for="activities">Activities (0–100)</label>
+        <input id="activities" type="number" min="0" max="100" placeholder="e.g. 85">
+      </div>
+      <div>
+        <label for="quiz">Quiz (0–100)</label>
+        <input id="quiz" type="number" min="0" max="100" placeholder="e.g. 90">
+      </div>
+      <div>
+        <label for="exam">Periodical Exam (0–100)</label>
+        <input id="exam" type="number" min="0" max="100" placeholder="e.g. 88">
+      </div>
+      <div>
+        <label for="studentName">Student name (optional)</label>
+        <input id="studentName" type="text" placeholder="Juan dela Cruz">
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="calcBtn">Compute Final Grade</button>
+      <button id="clearBtn" class="secondary">Clear</button>
+    </div>
+
+    <div id="result" class="result" aria-live="polite" style="display:none"></div>
+
+    <p class="note">
+      Formula used: <strong>Final = Activities × 0.30 + Quiz × 0.30 + Exam × 0.40</strong>.
+      Each component is out of 100.
+    </p>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    function clamp(n){ return Math.max(0, Math.min(100, Number(n))); }
+
+    function compute() {
+      const activitiesRaw = $.activities.value;
+      const quizRaw = $.quiz.value;
+      const examRaw = $.exam.value;
+
+      if (activitiesRaw === "" && quizRaw === "" && examRaw === "") {
+        alert("Please enter at least one score (0–100).");
+        return;
+      }
+
+      const a = clamp(activitiesRaw || 0);
+      const q = clamp(quizRaw || 0);
+      const e = clamp(examRaw || 0);
+
+      // Correct formula: each component contributes directly to final
+      const finalGrade = (a * 0.30) + (q * 0.30) + (e * 0.40);
+
+      const name = $.studentName.value.trim();
+      const nameLabel = name ? (name + " — ") : "";
+
+      const resultDiv = $("result");
+      resultDiv.style.display = "block";
+      resultDiv.innerHTML = `${nameLabel}Final Grade: <span style="font-size:20px">${finalGrade.toFixed(2)}</span> / 100`;
+    }
+
+    $("calcBtn").addEventListener("click", compute);
+    $("clearBtn").addEventListener("click", () => {
+      $.activities.value = ""; $.quiz.value = ""; $.exam.value = ""; $.studentName.value = "";
+      $("result").style.display = "none";
+    });
+
+    // allow Enter key to compute
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        compute();
+      }
+    });
+  </script>
+</body>
+</html>
